@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {addDoc,collection,doc,getDoc,serverTimestamp} from 'firebase/firestore';
+import {collection,doc,getDoc,serverTimestamp,writeBatch} from 'firebase/firestore';
 import {db} from '@/lib/firebase';
 import {useAuth} from '@/components/Auth';
 import {up} from '@/lib/upload';
@@ -20,11 +20,13 @@ export default function Upload() {
     try { setSt('جاري رفع الصور...'); const icon = await up(ic,undefined,'app'), shots = []; for (const x of sh) shots.push(await up(x,undefined,'app'));
       setSt('جاري رفع التطبيق...'); const file = await up(ap, ap.name.endsWith('.apk') ? 'application/vnd.android.package-archive' : ap.type, 'app');
       const u = (await getDoc(doc(db,'users',me.uid))).data() || {};
-      const d = await addDoc(collection(db,'apps'),{name:nm,cat:f.get('ct'),desc:f.get('ds'),icon,shots,file,size:ap.size,ownerId:me.uid,ownerName:u.name||'مستخدم',downloads:0,createdAt:serverTimestamp()});
-      r.push('/app/' + d.id); }
+      const vr = (f.get('vr') || '1.0').trim().slice(0,20) || '1.0', ref = doc(collection(db,'apps')), bt = writeBatch(db);
+      bt.set(ref,{name:nm,cat:f.get('ct'),desc:f.get('ds'),icon,shots,file,size:ap.size,version:vr,ownerId:me.uid,ownerName:u.name||'مستخدم',downloads:0,createdAt:serverTimestamp()});
+      bt.set(doc(collection(ref,'versions')),{v:vr,notes:'الإصدار الأول',file,size:ap.size,createdAt:serverTimestamp()}); await bt.commit();
+      r.push('/app/' + ref.id); }
     catch (x) { setSt('فشل الرفع: ' + x.message); setBusy(false); } };
   return (<form className="box" onSubmit={go}><h1>رفع تطبيق</h1><br/><label>اسم التطبيق</label><input name="nm"/>
     <label>القسم</label><select name="ct">{CATS.map(c => <option key={c}>{c}</option>)}</select><label>الوصف</label><textarea name="ds" rows={4}/>
     <label>الصورة الرئيسية</label><input type="file" name="ic" accept="image/*"/><label>صور من داخل التطبيق (حتى 6)</label><input type="file" name="sh" accept="image/*" multiple/>
-    <label>ملف التطبيق (حد أقصى 10MB)</label><input type="file" name="ap" accept=".apk,.zip,.xapk"/><button disabled={busy} style={{width:'100%'}}>نشر التطبيق</button><p className="m">{st}</p></form>);
+    <label>رقم الإصدار</label><input name="vr" defaultValue="1.0" maxLength={20} dir="ltr"/><label>ملف التطبيق (حد أقصى 10MB)</label><input type="file" name="ap" accept=".apk,.zip,.xapk"/><button disabled={busy} style={{width:'100%'}}>نشر التطبيق</button><p className="m">{st}</p></form>);
 }

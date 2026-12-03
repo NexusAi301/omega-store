@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {doc,updateDoc,deleteDoc,increment} from 'firebase/firestore';
 import {db} from '@/lib/firebase';
@@ -10,5 +11,5 @@ export default function Actions({a}) {
   const sh = async () => { const u = location.origin + '/app/' + a.id; if (navigator.share) navigator.share({title:a.name,url:u}).catch(()=>{}); else { await navigator.clipboard.writeText(u); alert('تم نسخ الرابط'); } };
   const del = async () => { if (confirm('حذف التطبيق؟')) { await deleteDoc(doc(db,'apps',a.id)); r.push('/'); r.refresh(); } };
   return (<><div className="acts"><button className="dl" onClick={dl}><DlIcon/> تحميل التطبيق</button><button className="ib" onClick={sh} title="مشاركة"><ShIcon/></button></div>
-    {can && <button className="r" onClick={del}>حذف التطبيق</button>}</>);
+    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{me && me.uid === a.ownerId && <Link className="btn" href={`/app/${a.id}/release`}>نشر إصدار جديد</Link>}{can && <button className="r" onClick={del}>حذف التطبيق</button>}</div></>);
 }

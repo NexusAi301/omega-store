@@ -18,6 +18,7 @@ export default function Owner() {
   const rmDev = id => confirm('إزالة صلاحية النشر؟') && act(() => deleteDoc(doc(db,'staff',id)));
   const ver = s => act(() => updateDoc(doc(db,'staff',s.id),{verified:!s.verified}));
   const feat = a => act(() => updateDoc(doc(db,'apps',a.id),{featured:!a.featured}));
+  const rst = a => confirm('تصفير عداد التحميلات (مثلًا لحذف تحميلات التجربة)؟') && act(() => updateDoc(doc(db,'apps',a.id),{downloads:0}));
   const del = a => confirm('حذف التطبيق نهائيًا؟') && act(() => deleteDoc(doc(db,'apps',a.id)));
   const devs = us.filter(u => sf[u.id]), k = q.trim().toLowerCase();
   const fl = (tab === 'devs' ? devs : us).filter(u => !k || (u.name + ' ' + (pv[u.id] || '') + ' ' + u.id).toLowerCase().includes(k));
@@ -34,7 +35,7 @@ export default function Owner() {
           : <button onClick={() => mkDev(u.id)}>تعيين مطوّر</button>}</span></div>); })}
       {!fl.length && <p className="m">لا نتائج</p>}</div>
     : <div className="box">{as.map(a => <div className="row" key={a.id}><Link href={`/app/${a.id}`} style={{minWidth:0}}>{a.name} <small>{a.ownerName} • {a.downloads || 0} تحميل</small></Link>
-        <span style={{display:'flex',gap:6}}><button className={a.featured ? '' : 's'} onClick={() => feat(a)}>{a.featured ? '★ مميز' : 'تمييز'}</button><button className="r" onClick={() => del(a)}>حذف</button></span></div>)}
+        <span style={{display:'flex',gap:6}}><button className={a.featured ? '' : 's'} onClick={() => feat(a)}>{a.featured ? '★ مميز' : 'تمييز'}</button><button className="s" onClick={() => rst(a)}>تصفير التحميلات</button><button className="r" onClick={() => del(a)}>حذف</button></span></div>)}
       {!as.length && <p className="m">لا توجد تطبيقات</p>}</div>}
   </>);
 }
