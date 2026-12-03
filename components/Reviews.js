@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import {doc,getDoc,setDoc,deleteDoc,serverTimestamp} from 'firebase/firestore';
 import {db} from '@/lib/firebase';
 import {useAuth} from './Auth';
-import {Stars,Mark} from './Ui';
+import {Stars,Mark,ring} from './Ui';
 export default function Reviews({appId,ownerId,list,st}) {
   const {me,ready,isOwner} = useAuth(), r = useRouter(), mine = me && list.find(x => x.id === me.uid);
   const [v,setV] = useState(0), [t,setT] = useState(''), [busy,setBusy] = useState(false), [er,setEr] = useState('');
@@ -25,7 +25,7 @@ export default function Reviews({appId,ownerId,list,st}) {
         <div style={{direction:'ltr',textAlign:'right'}}>{[1,2,3,4,5].map(k => <button type="button" key={k} className={'pk' + (k <= v ? ' on' : '')} onClick={() => setV(k)} aria-label={k + ' نجوم'}>★</button>)}</div>
         <textarea rows={3} maxLength={500} value={t} onChange={e => setT(e.target.value)} placeholder="اكتب مراجعتك (اختياري)"/>
         <button disabled={busy} onClick={send}>{mine ? 'تحديث المراجعة' : 'نشر المراجعة'}</button>{mine && <> <button className="r" onClick={() => del(me.uid)}>حذف</button></>}<p className="m" style={{padding:6}}>{er}</p></div>}
-    {list.map(x => <div className="rv" key={x.id}>{x.avatar ? <img className="av" src={x.avatar} alt={x.name}/> : <div className="av"/>}
+    {list.map(x => <div className="rv" key={x.id}>{x.avatar ? <img className="av" style={ring(st[x.id]?.accent)} src={x.avatar} alt={x.name}/> : <div className="av" style={ring(st[x.id]?.accent)}/>}
       <div style={{flex:1,minWidth:0}}><div className="row" style={{border:0,padding:0}}><Link href={`/user/${x.id}`} style={{display:'flex',gap:4,alignItems:'center'}}><b>{x.name}</b><Mark st={st[x.id]} s={15}/></Link><small>{String(x.createdAt || '').slice(0,10)}</small></div>
         <Stars v={+x.stars} s={14}/>{x.text && <p>{x.text}</p>}</div>
       {isOwner && x.id !== me?.uid && <button className="r" onClick={() => del(x.id)}>حذف</button>}</div>)}

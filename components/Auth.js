@@ -15,7 +15,7 @@ export function AuthProvider({children}) {
     setOw(o);
     if (o) await setDoc(doc(db,'staff',u.uid),{role:'owner',verified:true}).catch(()=>{});
     try { const s = await getDoc(doc(db,'staff',u.uid)); setRole(s.exists() ? (s.data().role || 'dev') : ''); } catch { setRole(''); }
-    setDoc(doc(db,'priv',u.uid),{email:em}).catch(()=>{});
+    setDoc(doc(db,'priv',u.uid),{email:em},{merge:true}).catch(()=>{});
   };
   useEffect(() => onAuthStateChanged(auth, async u => { setMe(u); await check(u); setReady(true); }), []);
   return <C.Provider value={{me,ready,role,isOwner:ow,isDev:ow||role==='dev'||role==='owner',reload:() => check(auth.currentUser)}}>{children}</C.Provider>;
