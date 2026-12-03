@@ -4,6 +4,8 @@ import Header from '@/components/Header';
 import {SITE} from '@/lib/config';
 export const metadata = {
   metadataBase: new URL(SITE),
+  verification: {google: 'FqfurnnOasEXA6HRy8DJUKbySTW8-u6rX8EPnfJ_xeo'},
+  verification: {google: 'FqfurnnOasEXA6HRy8DJUKbySTW8-u6rX8EPnfJ_xeo'},
   title: {default: 'متجر أوميغا | Omega Store - تحميل تطبيقات وألعاب', template: '%s'},
   description: 'متجر أوميغا (Omega Store): متجر تطبيقات عربي، حمّل التطبيقات والألعاب بسهولة وارفع تطبيقاتك وشاركها مع الجميع.',
   keywords: ['متجر اوميغا','Omega Store','متجر تطبيقات','تحميل تطبيقات','تحميل ألعاب','APK'],
